@@ -1,0 +1,13 @@
+{
+  "name": "v-mate-electron-client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Electron chat client for the V-Mate /chat endpoint",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^35.0.0"
+  }
+}

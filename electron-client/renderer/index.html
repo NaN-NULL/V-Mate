@@ -1,0 +1,318 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>V-Mate Chat Client</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="scene">
+    <div class="glow glow-a"></div>
+    <div class="glow glow-b"></div>
+    <div class="grain"></div>
+  </div>
+
+  <main class="app-shell">
+    <aside class="sidebar">
+      <header class="sidebar-top">
+        <div class="sidebar-brand">
+          <div class="brand-mark">V</div>
+          <div>
+            <p class="sidebar-title">V-Mate</p>
+            <p class="sidebar-subtitle">角色聊天</p>
+          </div>
+        </div>
+        <button id="newChatButton" class="new-chat-button" type="button" aria-label="新建角色">
+          <span class="plus-icon" aria-hidden="true">+</span>
+        </button>
+      </header>
+
+      <div class="sidebar-search-row">
+        <div class="search-shell">
+          <span class="search-icon">⌕</span>
+          <input id="chatSearch" class="search-input" type="search" placeholder="搜索角色或消息" />
+        </div>
+      </div>
+
+      <section id="chatList" class="chat-list" aria-label="聊天列表"></section>
+
+      <footer class="sidebar-footer">
+        <button id="globalSettingsButton" class="utility-entry" type="button" aria-haspopup="dialog" aria-controls="globalSettingsModal">
+          <span class="utility-icon utility-icon-global" aria-hidden="true"></span>
+          <span class="utility-copy">
+            <span class="utility-title">公共配置</span>
+            <span class="utility-subtitle">连接与客户端选项</span>
+          </span>
+        </button>
+      </footer>
+    </aside>
+
+    <section class="chat-panel">
+      <header class="chat-header">
+        <div class="chat-title-block">
+          <div id="currentChatAvatar" class="chat-avatar">V</div>
+          <div>
+            <p class="eyebrow">Current Role</p>
+            <h1 id="currentChatTitle">新角色</h1>
+            <p id="currentChatMeta" class="chat-meta-line">这里显示当前聊天的关键设置摘要。</p>
+          </div>
+        </div>
+
+        <div class="chat-header-actions">
+          <div id="currentChatBadge" class="chat-badge">未发送消息</div>
+          <button id="chatSettingsButton" class="icon-chip-button" type="button" aria-haspopup="dialog" aria-controls="settingsModal">
+            <span class="utility-icon utility-icon-session" aria-hidden="true"></span>
+            <span>当前会话配置</span>
+          </button>
+          <div id="statusBadge" class="status-badge idle">Idle</div>
+        </div>
+      </header>
+
+      <section class="chat-stage">
+        <div class="chat-summary-card">
+          <div>
+            <p class="eyebrow">Prompt Persona</p>
+            <p id="summaryTitle" class="summary-title">当前聊天关键设置</p>
+          </div>
+          <div class="summary-side">
+            <p id="summaryCopy" class="summary-copy">这里仅展示当前聊天的关键设置，不再显示系统提示词内容。</p>
+            <div class="summary-pills">
+              <span id="summaryModel" class="summary-pill">qwen3.5-35b-a3b@iq4_nl</span>
+              <span id="sessionStatus" class="summary-pill">新会话</span>
+            </div>
+          </div>
+        </div>
+
+        <section id="messageList" class="message-list"></section>
+      </section>
+
+      <form id="composer" class="composer">
+        <div class="composer-shell">
+          <div class="composer-topline">
+            <label class="composer-label" for="userInput">输入消息</label>
+            <span class="hint-pill">Ctrl + Enter 发送</span>
+          </div>
+
+          <textarea
+            id="userInput"
+            rows="4"
+            placeholder="给当前这个聊天角色发消息吧。"
+          ></textarea>
+
+          <div class="composer-actions">
+            <div class="hint-text">切换聊天后，会自动恢复这个聊天自己的提示词、历史和会话状态。</div>
+            <button id="sendButton" class="send-button" type="submit">
+              <span>发送消息</span>
+              <span class="send-button-glow"></span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <div id="settingsModal" class="settings-modal" hidden>
+    <div id="settingsBackdrop" class="settings-backdrop"></div>
+    <section class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <header class="settings-dialog-head">
+        <div>
+          <p class="eyebrow">Session Settings</p>
+          <h2 id="settingsTitle">当前会话配置</h2>
+        </div>
+        <button id="closeSettings" class="close-button" type="button" aria-label="关闭当前会话配置">×</button>
+      </header>
+
+      <div class="settings-dialog-body">
+        <nav class="settings-tabs" aria-label="当前会话配置分类">
+          <button class="settings-tab is-active" type="button" data-tab="profile">
+            <span class="tab-icon tab-icon-role" aria-hidden="true"></span>
+            <span>资料</span>
+          </button>
+          <button class="settings-tab" type="button" data-tab="persona">
+            <span class="tab-icon tab-icon-persona" aria-hidden="true"></span>
+            <span>人设</span>
+          </button>
+          <button class="settings-tab" type="button" data-tab="advanced">
+            <span class="tab-icon tab-icon-advanced" aria-hidden="true"></span>
+            <span>参数</span>
+          </button>
+          <button class="settings-tab" type="button" data-tab="session">
+            <span class="tab-icon tab-icon-session" aria-hidden="true"></span>
+            <span>会话</span>
+          </button>
+        </nav>
+
+        <div class="settings-panels">
+          <section class="settings-pane is-active" data-pane="profile">
+            <div class="settings-section-card">
+              <p class="settings-section-title">角色资料</p>
+              <div class="grid-fields">
+                <section class="setting-group">
+                  <label for="chatTitleInput">角色名称</label>
+                  <input id="chatTitleInput" type="text" placeholder="例如：日语老师" />
+                </section>
+              </div>
+              <section class="setting-group">
+                <label>角色头像</label>
+                <div class="avatar-upload-row">
+                  <div id="avatarUploadPreview" class="chat-avatar avatar-upload-preview">V</div>
+                  <div class="avatar-upload-actions">
+                    <input id="avatarFileInput" type="file" accept="image/*" hidden />
+                    <button id="avatarUploadButton" class="ghost-button" type="button">上传图片</button>
+                    <button id="avatarClearButton" class="ghost-button subtle-button" type="button">清除头像</button>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <section class="settings-pane" data-pane="persona">
+            <div class="settings-section-card">
+              <p class="settings-section-title">模型与提示词</p>
+              <section class="setting-group">
+                <label for="model">模型 ID</label>
+                <select id="model">
+                  <option value="qwen3.5-35b-a3b@iq4_nl">qwen3.5-35b-a3b@iq4_nl</option>
+                  <option value="qwen3.5-27b@q4_k_m">qwen3.5-27b@q4_k_m</option>
+                </select>
+              </section>
+              <section class="setting-group">
+                <label for="systemPrompt">系统提示词</label>
+                <textarea id="systemPrompt" rows="9" placeholder="定义这个聊天独有的人设、语气和行为边界"></textarea>
+              </section>
+            </div>
+          </section>
+
+          <section class="settings-pane" data-pane="advanced">
+            <div class="settings-section-card">
+              <p class="settings-section-title">生成参数</p>
+              <div class="grid-fields">
+                <section class="setting-group">
+                  <label for="maxTokens">最大输出 Token</label>
+                  <input id="maxTokens" type="number" min="1" placeholder="例如 512" />
+                </section>
+                <section class="setting-group">
+                  <label for="contextLength">上下文长度</label>
+                  <input id="contextLength" type="number" min="1" placeholder="例如 4096" />
+                </section>
+              </div>
+              <section class="toggle-row modal-toggle-row">
+                <div>
+                  <p class="toggle-title">保存会话</p>
+                  <p class="toggle-copy">当前聊天开启后会持续使用自己的 `response_id`。</p>
+                </div>
+                <label class="switch">
+                  <input id="store" type="checkbox" checked />
+                  <span class="switch-track"></span>
+                </label>
+              </section>
+            </div>
+          </section>
+
+          <section class="settings-pane" data-pane="session">
+            <div class="settings-section-card">
+              <p class="settings-section-title">会话控制</p>
+              <section class="session-card modal-session-card">
+                <div>
+                  <p class="eyebrow">Session</p>
+                  <p class="session-value">重置当前聊天的连续上下文，不会删除聊天本身。</p>
+                </div>
+                <button id="resetSession" class="ghost-button" type="button">重置当前会话</button>
+              </section>
+              <section class="session-card modal-session-card danger-card">
+                <div>
+                  <p class="eyebrow">Delete</p>
+                  <p class="session-value">删除当前创建出来的聊天；若只剩一个，则会自动补一个新的空白角色。</p>
+                </div>
+                <button id="deleteChatButton" class="ghost-button danger-button" type="button">删除当前聊天</button>
+              </section>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="globalSettingsModal" class="settings-modal" hidden>
+    <div id="globalSettingsBackdrop" class="settings-backdrop"></div>
+    <section class="settings-dialog global-settings-dialog" role="dialog" aria-modal="true" aria-labelledby="globalSettingsTitle">
+      <header class="settings-dialog-head">
+        <div>
+          <p class="eyebrow">Global Settings</p>
+          <h2 id="globalSettingsTitle">公共配置</h2>
+        </div>
+        <button id="closeGlobalSettings" class="close-button" type="button" aria-label="关闭公共配置">×</button>
+      </header>
+
+      <div class="settings-dialog-body">
+        <nav class="settings-tabs" aria-label="公共配置分类">
+          <button class="settings-tab is-active global-settings-tab" type="button" data-global-tab="connection">
+            <span class="tab-icon tab-icon-link" aria-hidden="true"></span>
+            <span>连接</span>
+          </button>
+          <button class="settings-tab global-settings-tab" type="button" data-global-tab="client">
+            <span class="tab-icon tab-icon-client" aria-hidden="true"></span>
+            <span>客户端</span>
+          </button>
+        </nav>
+
+        <div class="settings-panels">
+          <section class="settings-pane is-active global-settings-pane" data-global-pane="connection">
+            <div class="settings-section-card">
+              <p class="settings-section-title">服务连接</p>
+              <section class="setting-group">
+                <label for="endpoint">聊天接口地址</label>
+                <input id="endpoint" type="text" placeholder="http://127.0.0.1:8000/chat" />
+              </section>
+              <section class="info-card">
+                <p class="info-card-title">连接说明</p>
+                <p class="info-card-copy">这里存放所有聊天共享的公共连接配置。修改后会立刻影响后续新请求。</p>
+              </section>
+            </div>
+          </section>
+
+          <section class="settings-pane global-settings-pane" data-global-pane="client">
+            <div class="settings-section-card">
+              <p class="settings-section-title">客户端说明</p>
+              <section class="info-card stacked-card">
+                <p class="info-card-title">当前模式</p>
+                <p class="info-card-copy">整体交互已改为更接近即时通讯软件的风格：左侧角色列表，右侧会话区，设置统一通过弹窗处理。</p>
+              </section>
+              <section class="info-card stacked-card">
+                <p class="info-card-title">共享范围</p>
+                <p class="info-card-copy">公共配置属于全局；当前会话配置只作用于正在聊天的角色，不会影响其他聊天。</p>
+              </section>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <template id="messageTemplate">
+    <article class="message">
+      <div class="message-avatar"></div>
+      <div class="message-body">
+        <div class="message-meta"></div>
+        <div class="message-bubble"></div>
+      </div>
+    </article>
+  </template>
+
+  <template id="chatItemTemplate">
+    <button class="chat-item" type="button">
+      <div class="chat-item-avatar"></div>
+      <div class="chat-item-main">
+        <div class="chat-item-top">
+          <span class="chat-item-title"></span>
+          <span class="chat-item-time"></span>
+        </div>
+        <div class="chat-item-preview"></div>
+      </div>
+    </button>
+  </template>
+
+  <script src="./app.js"></script>
+</body>
+</html>

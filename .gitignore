@@ -1,2 +1,4 @@
 /miopen_cache/
 /.idea/
+/electron-client/.idea/
+/electron-client/node_modules/
